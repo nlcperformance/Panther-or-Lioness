@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ACE Player Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600&family=Inter:wght@300;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'header': ['Teko', 'sans-serif'],
+                        'body': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ace: {
+                            bg: '#09090b',
+                            card: '#18181b',
+                            red: '#dc2626',
+                            purple: '#7c3aed',
+                            gold: '#f59e0b',
+                            rose: '#be123c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #09090b; color: #e4e4e7; font-family: 'Inter', sans-serif; }
+        .quiz-container { max-width: 500px; margin: 0 auto; min-height: 100vh; display: flex; flex-col; justify-content: center; padding: 20px; }
+        .card { background: #18181b; border: 1px solid #27272a; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        .option-btn { 
+            width: 100%; text-align: left; padding: 16px; margin-bottom: 12px; 
+            background: #27272a; border: 2px solid transparent; border-radius: 12px; 
+            transition: all 0.2s; position: relative; overflow: hidden;
+        }
+        .option-btn:hover { border-color: #7c3aed; background: #3f3f46; }
+        .option-btn.selected { border-color: #dc2626; background: #3f3f46; }
+        
+        .progress-bar { height: 4px; background: #27272a; border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #dc2626; transition: width 0.3s ease; }
+        
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        
+        <!-- INTRO SCREEN -->
+        <div id="intro-screen" class="text-center fade-in">
+            <h1 class="font-header text-6xl text-white mb-2">WHO ARE YOU?</h1>
+            <p class="text-gray-400 mb-8 text-lg">Are you a Panther or a Lioness? Knowing your biological engine is the key to Elite performance.</p>
+            
+            <div class="bg-ace-card p-6 rounded-xl border border-ace-border mb-8 text-left">
+                <p class="text-sm text-gray-300 mb-4">
+                    <span class="text-ace-red font-bold">THE GOAL:</span> Discover your <span class="text-white">Performance DNA</span>.
+                </p>
+                <p class="text-xs text-gray-500">
+                    This isn't about what position you play. It's about your nervous system, your muscle fiber type, and how you handle stress. Be honest.
+                </p>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full bg-ace-red text-white font-header text-2xl py-4 rounded-xl hover:bg-red-700 transition-colors shadow-lg shadow-red-900/20">
+                START ANALYZER
+            </button>
+        </div>
+
+        <!-- QUIZ INTERFACE -->
+        <div id="quiz-interface" class="hidden fade-in">
+            <div class="flex justify-between text-xs text-gray-500 font-bold mb-2">
+                <span>ANALYZING DNA...</span>
+                <span id="progress-text">1/7</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill" style="width: 14%"></div>
+            </div>
+
+            <div class="card">
+                <h2 id="question-text" class="text-xl font-bold text-white mb-6">Question goes here?</h2>
+                <div id="options-container">
+                    <!-- Buttons injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- LOADING SCREEN -->
+        <div id="loading-screen" class="hidden text-center fade-in pt-20">
+            <div class="inline-block w-16 h-16 border-4 border-ace-border border-t-ace-red rounded-full animate-spin mb-6"></div>
+            <h2 class="font-header text-3xl text-white">CALCULATING RESULTS</h2>
+            <p class="text-gray-500 text-sm">Matching Physiology...</p>
+        </div>
+
+        <!-- RESULT: PANTHER -->
+        <div id="result-panther" class="hidden fade-in">
+            <div class="card border-ace-gold border-t-4">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <p class="text-xs font-bold text-ace-gold uppercase tracking-widest">PROFILE DETECTED</p>
+                        <h1 class="font-header text-5xl text-white">THE PANTHER</h1>
+                    </div>
+                    <span class="text-4xl">🐆</span>
+                </div>
+                
+                <p class="text-white font-bold italic mb-6">"You have a Ferrari engine."</p>
+                
+                <div class="space-y-4 mb-8">
+                    <div class="bg-black p-4 rounded-lg border border-zinc-800">
+                        <h3 class="text-ace-gold text-sm font-bold uppercase mb-1">Your DNA</h3>
+                        <p class="text-xs text-gray-400">You are Fast Twitch dominant. You are explosive and skilled, but your battery drains fast. You run on adrenaline.</p>
+                    </div>
+                    
+                    <div class="bg-black p-4 rounded-lg border border-zinc-800">
+                        <h3 class="text-ace-gold text-sm font-bold uppercase mb-1">Your Training Need</h3>
+                        <p class="text-xs text-gray-400"><strong>Quality > Quantity.</strong> Grinding sessions destroy you. You need long rest periods, explosive movements, and "Technical" work to keep your brain engaged.</p>
+                    </div>
+                </div>
+
+                <!-- DYNAMIC BUTTON -->
+                <button onclick="openApp()" class="block w-full bg-ace-gold text-black font-header text-2xl py-4 rounded-xl text-center hover:bg-yellow-400 transition-colors shadow-lg shadow-yellow-900/20">
+                    OPEN APP & SELECT 'PANTHER'
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULT: LIONESS -->
+        <div id="result-lioness" class="hidden fade-in">
+            <div class="card border-ace-rose border-t-4">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <p class="text-xs font-bold text-ace-rose uppercase tracking-widest">PROFILE DETECTED</p>
+                        <h1 class="font-header text-5xl text-white">THE LIONESS</h1>
+                    </div>
+                    <span class="text-4xl">🦁</span>
+                </div>
+                
+                <p class="text-white font-bold italic mb-6">"You are the engine of the team."</p>
+                
+                <div class="space-y-4 mb-8">
+                    <div class="bg-black p-4 rounded-lg border border-zinc-800">
+                        <h3 class="text-ace-rose text-sm font-bold uppercase mb-1">Your DNA</h3>
+                        <p class="text-xs text-gray-400">You are Robust dominant. You can handle high volumes of work. Pressure wakes you up. You are hard to break.</p>
+                    </div>
+                    
+                    <div class="bg-black p-4 rounded-lg border border-zinc-800">
+                        <h3 class="text-ace-rose text-sm font-bold uppercase mb-1">Your Training Need</h3>
+                        <p class="text-xs text-gray-400"><strong>Work Capacity.</strong> Low volume bores you. You need density, supersets, and "Grind" work to feel stimulated. You recover fast.</p>
+                    </div>
+                </div>
+
+                <!-- DYNAMIC BUTTON -->
+                <button onclick="openApp()" class="block w-full bg-ace-rose text-white font-header text-2xl py-4 rounded-xl text-center hover:bg-rose-700 transition-colors shadow-lg shadow-rose-900/20">
+                    OPEN APP & SELECT 'LIONESS'
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // ⚙️ COACH CONFIGURATION
+        // ==========================================
+        const APP_URL = "https://nlcperformance.github.io/ACE-ELITE-APP/"; 
+        // ==========================================
+
+        // QUESTIONS
+        const questions = [
+            {
+                text: "It's 10 minutes before kickoff. How does your stomach feel?",
+                options: [
+                    { text: "Butterflies. Maybe a bit sick. I can't eat.", type: "panther" },
+                    { text: "Fine. I'm actually kind of hungry.", type: "lioness" }
+                ]
+            },
+            {
+                text: "It's a freezing Tuesday night training. What happens to your hands?",
+                options: [
+                    { text: "They go numb instantly. It takes ages to warm up.", type: "panther" },
+                    { text: "I'm fine. I usually run pretty hot.", type: "lioness" }
+                ]
+            },
+            {
+                text: "You missed lunch and it's now 3pm. How do you feel?",
+                options: [
+                    { text: "I am 'Hangry'. Shaking. I need food NOW.", type: "panther" },
+                    { text: "I'm okay. I can push through until dinner.", type: "lioness" }
+                ]
+            },
+            {
+                text: "You wake up with a massive bruise on your leg.",
+                options: [
+                    { text: "I remember exactly when that happened. It hurt.", type: "panther" },
+                    { text: "I have no idea where that came from.", type: "lioness" }
+                ]
+            },
+            {
+                text: "Which session sounds worse to you?",
+                options: [
+                    { text: "A continuous 5km run at a steady pace.", type: "panther" }, 
+                    { text: "Standing around learning complex technique.", type: "lioness" } 
+                ]
+            },
+            {
+                text: "After a huge game under the floodlights, how do you sleep?",
+                options: [
+                    { text: "Badly. I'm buzzing and staring at the ceiling.", type: "panther" },
+                    { text: "Out like a light as soon as I hit the pillow.", type: "lioness" }
+                ]
+            },
+            {
+                text: "In the gym, what feels more natural?",
+                options: [
+                    { text: "Exploding fast (Jumps, Throws).", type: "panther" },
+                    { text: "Grinding it out (Heavy Squats, Carries).", type: "lioness" }
+                ]
+            }
+        ];
+
+        let currentQ = 0;
+        let scores = { panther: 0, lioness: 0 };
+
+        function startQuiz() {
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('quiz-interface').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('question-text').innerText = q.text;
+            
+            // Update Progress
+            const progress = ((currentQ + 1) / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.getElementById('progress-text').innerText = `${currentQ + 1}/${questions.length}`;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="font-bold text-white text-sm">${opt.text}</span>`;
+                btn.onclick = () => selectOption(opt.type);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(type) {
+            scores[type]++;
+            
+            if (currentQ < questions.length - 1) {
+                currentQ++;
+                setTimeout(() => loadQuestion(), 200);
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-interface').classList.add('hidden');
+            document.getElementById('loading-screen').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.add('hidden');
+                
+                if (scores.panther > scores.lioness) {
+                    document.getElementById('result-panther').classList.remove('hidden');
+                } else {
+                    document.getElementById('result-lioness').classList.remove('hidden');
+                }
+            }, 1500);
+        }
+
+        // NAVIGATION LOGIC
+        function openApp() {
+            if (APP_URL && APP_URL !== "INSERT_YOUR_GITHUB_APP_LINK_HERE") {
+                window.location.href = APP_URL;
+            } else {
+                alert("Coach: Please paste the App Link in the code!");
+            }
+        }
+
+    </script>
+</body>
+</html>
